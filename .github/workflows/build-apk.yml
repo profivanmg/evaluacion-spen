@@ -28,8 +28,8 @@ jobs:
           mkdir -p www assets
           cp index.html www/
           npm install
-          npm install @capacitor/filesystem @capacitor/share jspdf jspdf-autotable
-          npm install @capacitor/assets --save-dev
+          npm install @capacitor/filesystem@6 @capacitor/share@6 jspdf jspdf-autotable --legacy-peer-deps
+          npm install @capacitor/assets --save-dev --legacy-peer-deps
           cp node_modules/jspdf/dist/jspdf.umd.min.js www/
           cp node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js www/
           npx cap init "Evaluacion SPen" "com.docente.evaluacion" --web-dir www
