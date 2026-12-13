@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Evaluación Escolar S Pen</title>
-<script src="https://cloudflare.com"></script>
-<script src="https://cloudflare.com"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
 <style>
   :root { --p: #1e40af; --bg: #f1f5f9; --c: #ffffff; --t: #0f172a; --b: #cbd5e1; --ok: #16a34a; --err: #dc2626; }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -21,9 +21,10 @@
   button.ok { background: var(--ok); }
   button.err { background: var(--err); }
   button.sm { min-height: 40px; padding: 4px 12px; }
-  .pts-bar { background: #eff6ff; padding: 10px 16px; border-bottom: 1px solid #bfdbfe; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .p-item { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
-  .p-item input { width: 68px; min-height: 40px; text-align: center; font-weight: 800; font-size: 15px; }
+  .pts-bar { background: #dbeafe; padding: 12px 16px; border-bottom: 2px solid #93c5fd; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: center; }
+  .p-card { background: #fff; padding: 8px 10px; border-radius: 8px; border: 1px solid #bfdbfe; display: flex; flex-direction: column; gap: 4px; }
+  .p-card label { font-size: 12px; font-weight: 800; color: var(--p); }
+  .p-card input { min-height: 42px; text-align: center; font-weight: 800; font-size: 16px; }
   .tabs { display: flex; overflow-x: auto; background: #e2e8f0; padding: 8px 12px 0; gap: 6px; border-bottom: 2px solid var(--p); }
   .tab { background: #cbd5e1; color: #334155; border-radius: 10px 10px 0 0; white-space: nowrap; }
   .tab.active { background: var(--p); color: #fff; }
@@ -53,8 +54,8 @@
   <strong>🖊️ Evaluación Escolar S Pen</strong>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <button type="button" class="sec sm" onclick="abrirModal()">📋 Importar Excel</button>
-    <button type="button" class="ok sm" onclick="exportarExcel()">📊 Descargar Excel</button>
-    <button type="button" class="sec sm" onclick="exportarPDF()">📄 Descargar PDF</button>
+    <button type="button" class="ok sm" onclick="exportarExcel()">📊 Guardar Excel</button>
+    <button type="button" class="sec sm" onclick="exportarPDF()">📄 Guardar PDF</button>
   </div>
 </header>
 
@@ -89,12 +90,11 @@
 </div>
 
 <div class="pts-bar">
-  <span style="font-size:12px; font-weight:800; color:var(--p); text-transform:uppercase;">Puntos en este Trimestre:</span>
-  <div class="p-item">✋ Part: <input type="number" step="0.5" min="0" max="10" id="ptsPart" onchange="setPts('part', this.value)"> pts</div>
-  <div class="p-item">📝 Act: <input type="number" step="0.5" min="0" max="10" id="ptsAct" onchange="setPts('act', this.value)"> pts</div>
-  <div class="p-item">📁 Proy: <input type="number" step="0.5" min="0" max="10" id="ptsProj" onchange="setPts('proj', this.value)"> pts</div>
-  <div class="p-item">💯 Exam: <input type="number" step="0.5" min="0" max="10" id="ptsExam" onchange="setPts('exam', this.value)"> pts</div>
-  <span id="ptsTotalBadge" style="font-size:13px; font-weight:800;">Suma: 10 pts</span>
+  <div class="p-card"><label>✋ Puntos Participación</label><input type="number" step="0.5" min="0" max="10" id="ptsPart" oninput="setPts('part', this.value)"></div>
+  <div class="p-card"><label>📝 Puntos Actividades</label><input type="number" step="0.5" min="0" max="10" id="ptsAct" oninput="setPts('act', this.value)"></div>
+  <div class="p-card"><label>📁 Puntos Proyectos</label><input type="number" step="0.5" min="0" max="10" id="ptsProj" oninput="setPts('proj', this.value)"></div>
+  <div class="p-card"><label>💯 Puntos Examen</label><input type="number" step="0.5" min="0" max="10" id="ptsExam" oninput="setPts('exam', this.value)"></div>
+  <div class="p-card" style="justify-content:center; align-items:center;"><label>TOTAL TRIMESTRE</label><span id="ptsTotalBadge" style="font-size:16px; font-weight:800;">10 pts ✓</span></div>
 </div>
 
 <div class="tabs">
@@ -128,7 +128,7 @@
   </div>
 </div>
 <script>
-const KEY = 'spen_eval_pts_v7';
+const KEY = 'spen_eval_pts_v8';
 const today = () => new Date().toISOString().split('T')[0];
 
 function newPeriod() {
@@ -169,6 +169,18 @@ const getRec = (pr, sid) => {
   return pr.rec[sid];
 };
 
+function updateBadges() {
+  const pr = getPr();
+  document.getElementById('lblPPart').textContent = pr.pts.part;
+  document.getElementById('lblPAct').textContent = pr.pts.act;
+  document.getElementById('lblPProj').textContent = pr.pts.proj;
+  document.getElementById('lblPExam').textContent = pr.pts.exam;
+  const sumPts = Number((pr.pts.part + pr.pts.act + pr.pts.proj + pr.pts.exam).toFixed(2));
+  const badge = document.getElementById('ptsTotalBadge');
+  badge.textContent = `${sumPts} pts` + (sumPts === 10 ? ' ✓' : ' (Debe ser 10)');
+  badge.style.color = sumPts === 10 ? 'var(--ok)' : 'var(--err)';
+}
+
 function renderTop() {
   const selSc = document.getElementById('selSchool');
   selSc.innerHTML = Object.entries(db.schools).map(([k, v]) => `<option value="${k}" ${k === db.sc ? 'selected' : ''}>${v.name}</option>`).join('');
@@ -189,15 +201,7 @@ function renderTop() {
   document.getElementById('ptsAct').value = pr.pts.act;
   document.getElementById('ptsProj').value = pr.pts.proj;
   document.getElementById('ptsExam').value = pr.pts.exam;
-  document.getElementById('lblPPart').textContent = pr.pts.part;
-  document.getElementById('lblPAct').textContent = pr.pts.act;
-  document.getElementById('lblPProj').textContent = pr.pts.proj;
-  document.getElementById('lblPExam').textContent = pr.pts.exam;
-
-  const sumPts = pr.pts.part + pr.pts.act + pr.pts.proj + pr.pts.exam;
-  const badge = document.getElementById('ptsTotalBadge');
-  badge.textContent = `Suma: ${sumPts} pts` + (sumPts === 10 ? ' ✓' : ' (Ajusta a 10 pts)');
-  badge.style.color = sumPts === 10 ? 'var(--ok)' : 'var(--err)';
+  updateBadges();
 }
 
 function cambiarEscuela(val) { db.sc = val; db.gr = Object.keys(getSc().groups)[0]; db.pr = 0; save(); render(); }
@@ -225,7 +229,12 @@ function guardarMeta() {
   save(); renderView();
 }
 
-function setPts(k, v) { getPr().pts[k] = parseFloat(v) || 0; save(); render(); }
+function setPts(k, v) {
+  getPr().pts[k] = v === '' ? 0 : Math.max(0, parseFloat(v));
+  save();
+  updateBadges();
+  renderView();
+}
 
 function cambiarTab(t) {
   currentTab = t;
@@ -310,7 +319,7 @@ function renderView() {
     v.innerHTML = h + `</tbody></table></div></div>`;
   } else if (currentTab === 'exam') {
     const maxP = pr.pts.exam;
-    let h = `<div class="card"><strong>💯 Examen (Calificación de 0 a 10 — equivale a ${maxP} pts)</strong><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th><th>Calif. Examen (0-10)</th><th>Puntos Obtenidos</th></tr></thead><tbody>`;
+    let h = `<div class="card"><strong>💯 Examen (Calificación 0 a 10 — equivale a ${maxP} pts)</strong><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th><th>Calif. Examen (0-10)</th><th>Puntos Obtenidos</th></tr></thead><tbody>`;
     sts.forEach((s, idx) => {
       const r = getRec(pr, s.id), cal = r.exam === '' ? 0 : Number(r.exam), pts = ((cal / 10) * maxP).toFixed(1);
       h += `<tr><td class="name">${idx+1}. ${s.name}</td><td><input type="number" step="0.1" min="0" max="10" value="${r.exam}" placeholder="0.0" onchange="setExam('${s.id}',this.value);renderView();" style="max-width:140px;text-align:center;font-weight:700;"></td><td><b>${pts} / ${maxP}</b></td></tr>`;
@@ -329,6 +338,31 @@ function renderView() {
   }
 }
 
+async function guardarArchivoNativo(fileName, base64Data, mimeType) {
+  try {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const res = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: 'CACHE'
+      });
+      await Share.share({
+        title: fileName,
+        url: res.uri,
+        dialogTitle: 'Guardar o compartir ' + fileName
+      });
+      return;
+    }
+  } catch (err) {
+    alert('Error al guardar archivo: ' + err.message);
+  }
+  const a = document.createElement('a');
+  a.href = `data:${mimeType};base64,${base64Data}`;
+  a.download = fileName;
+  a.click();
+}
+
 function exportarExcel() {
   const g = getGr(), pr = getPr(), sts = g.students.filter(s => s.active);
   let csv = '\uFEFFEscuela,Grupo,Materia,Trimestre\n"' + getSc().name + '","' + g.name + '","' + g.subject + '",' + (Number(db.pr)+1) + '\n\n';
@@ -338,14 +372,13 @@ function exportarExcel() {
     const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(p, s.id).num, 0) / 3).toFixed(1);
     csv += `${i+1},"${s.name}",${sc.p},${sc.a},${sc.pr},${sc.e},${sc.fin},${avg3},"${(r.note||'').replace(/"/g,'""')}"\n`;
   });
-  const a = document.createElement('a');
-  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-  a.download = `Lista_${g.name}_T${Number(db.pr)+1}.csv`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  const base64 = btoa(unescape(encodeURIComponent(csv)));
+  const cleanGroup = g.name.replace(/[^a-zA-Z0-9]/g, '_');
+  guardarArchivoNativo(`Evaluacion_${cleanGroup}_T${Number(db.pr)+1}.csv`, base64, 'text/csv');
 }
 
 function exportarPDF() {
-  if (!window.jspdf) { alert('Conéctate a internet la primera vez para cargar el módulo PDF'); return; }
+  if (!window.jspdf) { alert('Módulo PDF no cargado.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('l', 'mm', 'letter');
   const g = getGr(), pr = getPr(), sts = g.students.filter(s => s.active);
@@ -366,7 +399,11 @@ function exportarPDF() {
     body: rows,
     styles: { fontSize: 8 }
   });
-  doc.save(`Evaluacion_${g.name}_T${Number(db.pr)+1}.pdf`);
+
+  const pdfDataUri = doc.output('datauristring');
+  const base64 = pdfDataUri.split(',')[1];
+  const cleanGroup = g.name.replace(/[^a-zA-Z0-9]/g, '_');
+  guardarArchivoNativo(`Evaluacion_${cleanGroup}_T${Number(db.pr)+1}.pdf`, base64, 'application/pdf');
 }
 
 function render() { renderTop(); renderView(); }
