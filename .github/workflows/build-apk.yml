@@ -23,14 +23,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar proyecto web, Capacitor e Ícono
+      - name: Preparar proyecto web, Capacitor, PDF y Archivos Nativos
         run: |
           mkdir -p www assets
           cp index.html www/
           npm install
+          npm install @capacitor/filesystem @capacitor/share jspdf jspdf-autotable
           npm install @capacitor/assets --save-dev
+          cp node_modules/jspdf/dist/jspdf.umd.min.js www/
+          cp node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js www/
           npx cap init "Evaluacion SPen" "com.docente.evaluacion" --web-dir www
           npx cap add android
+          npx cap sync android
           if ls icon.* 1> /dev/null 2>&1; then
             cp icon.* assets/
             npx capacitor-assets generate --android
