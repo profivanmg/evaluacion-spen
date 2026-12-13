@@ -5,176 +5,205 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Evaluación Escolar S Pen</title>
 <style>
-  :root {
-    --primary: #1e40af;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --border: #cbd5e1;
-    --success: #16a34a;
-    --danger: #dc2626;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
-
-  header { background: var(--primary); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-  .header-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .header-title { font-size: 1.15rem; font-weight: 700; }
-
-  .controls-bar { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-  .control-group { display: flex; flex-direction: column; gap: 4px; }
-  .control-group label { font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
-
-  select, input[type="text"], input[type="number"], input[type="date"] {
-    min-height: 44px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; color: var(--text); width: 100%;
-  }
-  select:focus, input:focus, textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
-
-  button {
-    min-height: 44px; padding: 8px 14px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  }
-  button:active { opacity: 0.8; transform: scale(0.98); }
-  .btn-primary { background: var(--primary); color: white; }
-  .btn-secondary { background: #e2e8f0; color: #1e293b; }
-  .btn-success { background: var(--success); color: white; }
-  .btn-danger { background: var(--danger); color: white; }
-  .btn-sm { min-height: 40px; padding: 4px 10px; font-size: 0.85rem; }
-
-  .tabs { display: flex; overflow-x: auto; background: #e2e8f0; padding: 8px 12px 0; gap: 6px; border-bottom: 2px solid var(--primary); }
-  .tab {
-    min-height: 48px; padding: 10px 18px; background: #cbd5e1; color: #334155; border-radius: 10px 10px 0 0; font-weight: 700; white-space: nowrap; border: none; font-size: 0.95rem;
-  }
-  .tab.active { background: var(--primary); color: white; }
-
-  .container { max-width: 1200px; margin: 16px auto; padding: 0 12px; }
-  .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 16px; }
-  .section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
-
-  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
-  table { width: 100%; border-collapse: collapse; min-width: 600px; }
-  th, td { border: 1px solid var(--border); padding: 8px; text-align: center; vertical-align: middle; }
-  th { background: #f8fafc; font-weight: 700; font-size: 0.85rem; color: #334155; }
-  td.student-name { text-align: left; font-weight: 600; min-width: 210px; position: sticky; left: 0; background: #fff; z-index: 2; }
-  th.student-col { text-align: left; position: sticky; left: 0; z-index: 3; background: #f8fafc; }
-
-  .spen-check { width: 32px; height: 32px; accent-color: var(--primary); cursor: pointer; }
-  .state-btn { min-width: 52px; min-height: 44px; font-weight: 800; font-size: 1rem; border-radius: 8px; border: 2px solid transparent; }
-  .state-T { background: #dcfce7; color: #15803d; border-color: #86efac; }
-  .state-R { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
-  .state-X { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
-  .state-empty { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
-
-  .reprobado { background-color: #fee2e2 !important; color: #b91c1c !important; font-weight: 800; }
-  .aprobado { color: #15803d; font-weight: 700; }
-
-  .weights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px solid var(--border); }
-
-  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
-  .modal-backdrop.open { display: flex; }
-  .modal { background: white; border-radius: 12px; max-width: 520px; width: 100%; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
-  textarea { width: 100%; min-height: 160px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; margin: 10px 0; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
-
+  :root { --p: #1e40af; --bg: #f1f5f9; --c: #ffffff; --t: #0f172a; --b: #cbd5e1; --ok: #16a34a; --err: #dc2626; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--t); padding-bottom: 40px; }
+  header { background: var(--p); color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 50; }
+  .bar { background: var(--c); padding: 12px; border-bottom: 1px solid var(--b); display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; }
+  .fld label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
+  input, select, textarea { min-height: 44px; padding: 8px; border: 1px solid var(--b); border-radius: 8px; font-size: 15px; width: 100%; background: #fff; color: var(--t); }
+  button { min-height: 44px; padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--p); color: #fff; }
+  button.sec { background: #e2e8f0; color: #1e293b; }
+  button.ok { background: var(--ok); }
+  button.err { background: var(--err); }
+  button.sm { min-height: 38px; padding: 4px 10px; }
+  .tabs { display: flex; overflow-x: auto; background: #e2e8f0; padding: 8px 12px 0; gap: 6px; border-bottom: 2px solid var(--p); }
+  .tab { background: #cbd5e1; color: #334155; border-radius: 10px 10px 0 0; white-space: nowrap; }
+  .tab.active { background: var(--p); color: #fff; }
+  .wrap { max-width: 1200px; margin: 14px auto; padding: 0 12px; }
+  .card { background: var(--c); border-radius: 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .tbl-box { overflow-x: auto; border: 1px solid var(--b); border-radius: 8px; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; min-width: 550px; }
+  th, td { border: 1px solid var(--b); padding: 8px; text-align: center; }
+  th { background: #f8fafc; font-size: 13px; }
+  td.name, th.name { text-align: left; min-width: 200px; position: sticky; left: 0; background: #fff; z-index: 2; }
+  th.name { background: #f8fafc; z-index: 3; }
+  .chk { width: 32px; height: 32px; accent-color: var(--p); }
+  .st-btn { min-width: 52px; font-size: 16px; font-weight: 800; }
+  .st-T { background: #dcfce7; color: #15803d; }
+  .st-R { background: #fef3c7; color: #b45309; }
+  .st-X { background: #fee2e2; color: #b91c1c; }
+  .st- { background: #f1f5f9; color: #64748b; }
+  .rep { background: #fee2e2 !important; color: #b91c1c !important; font-weight: 800; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; }
   @media print {
-    header, .controls-bar, .tabs, .no-print { display: none !important; }
-    body { background: white; padding: 0; }
-    .container { max-width: 100%; margin: 0; padding: 0; }
-    .card { box-shadow: none; border: none; padding: 0; }
-    .print-header { display: block !important; margin-bottom: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; }
-    table { font-size: 11px; }
-    th, td { padding: 4px; border: 1px solid #000; }
+    header, .bar, .tabs, .no-print { display: none !important; }
+    .print-only { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #000; }
   }
-  .print-header { display: none; }
+  .print-only { display: none; }
 </style>
 </head>
 <body>
 
 <header class="no-print">
-  <div class="header-top">
-    <div class="header-title">🖊️ Lista de Evaluación Escolar (S Pen)</div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="btn-secondary btn-sm" onclick="openImportModal()">📋 Importar Excel</button>
-      <button type="button" class="btn-success btn-sm" onclick="exportToCSV()">📊 Exportar Excel</button>
-      <button type="button" class="btn-secondary btn-sm" onclick="window.print()">🖨️ Guardar PDF</button>
-    </div>
+  <strong>🖊️ Evaluación Escolar S Pen</strong>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="sec sm" id="btnOpenImport">📋 Importar Excel</button>
+    <button type="button" class="ok sm" id="btnExportCSV">📊 Exportar Excel</button>
+    <button type="button" class="sec sm" onclick="window.print()">🖨️ Guardar PDF</button>
   </div>
 </header>
 
-<div class="controls-bar no-print">
-  <div class="control-group">
-    <label>Escuela (Elegir / Editar nombre)</label>
+<div class="bar no-print">
+  <div class="fld">
+    <label>Escuela</label>
     <div style="display:flex; gap:4px;">
-      <select id="schoolSelect" onchange="changeSchool()" style="max-width:42%;"></select>
-      <input type="text" id="schoolNameInput" placeholder="Nombre escuela" onchange="renameSchool()">
-      <button type="button" class="btn-primary btn-sm" onclick="addSchool()" title="Nueva Escuela">+</button>
+      <select id="selSchool" style="width:45%;"></select>
+      <input type="text" id="inpSchool" placeholder="Nombre escuela">
+      <button type="button" class="sm" id="btnAddSchool">+</button>
     </div>
   </div>
-  <div class="control-group">
-    <label>Grupo (Elegir / Editar nombre)</label>
+  <div class="fld">
+    <label>Grupo</label>
     <div style="display:flex; gap:4px;">
-      <select id="groupSelect" onchange="changeGroup()" style="max-width:42%;"></select>
-      <input type="text" id="groupNameInput" placeholder="Ej. 1° A" onchange="renameGroup()">
-      <button type="button" class="btn-primary btn-sm" onclick="addGroup()" title="Nuevo Grupo">+</button>
+      <select id="selGroup" style="width:45%;"></select>
+      <input type="text" id="inpGroup" placeholder="Ej. 1° A">
+      <button type="button" class="sm" id="btnAddGroup">+</button>
     </div>
   </div>
-  <div class="control-group">
-    <label>Periodo / Trimestre</label>
-    <select id="periodSelect" onchange="changePeriod()">
+  <div class="fld">
+    <label>Trimestre</label>
+    <select id="selPeriod">
       <option value="0">Trimestre 1</option>
       <option value="1">Trimestre 2</option>
       <option value="2">Trimestre 3</option>
     </select>
   </div>
-  <div class="control-group">
-    <label>Ciclo Escolar</label>
-    <input type="text" id="cycleInput" placeholder="Ej. 2026-2027" onchange="saveMeta()">
-  </div>
-  <div class="control-group">
-    <label>Materia / Asignatura</label>
-    <input type="text" id="subjectInput" placeholder="Ej. Matemáticas" onchange="saveMeta()">
-  </div>
-  <div class="control-group">
-    <label>Calif. Mínima Aprobatoria</label>
-    <input type="number" id="minPassInput" step="0.1" min="0" max="10" value="6.0" onchange="saveMeta()">
-  </div>
+  <div class="fld"><label>Ciclo Escolar</label><input type="text" id="inpCycle"></div>
+  <div class="fld"><label>Materia</label><input type="text" id="inpSubject"></div>
+  <div class="fld"><label>Mínima Aprobatoria</label><input type="number" id="inpMin" step="0.1" value="6.0"></div>
 </div>
 
-<div class="tabs no-print" id="tabsBar">
-  <button type="button" class="tab active" onclick="setTab('participacion', this)">✋ Participación</button>
-  <button type="button" class="tab" onclick="setTab('actividades', this)">📝 Actividades (T)</button>
-  <button type="button" class="tab" onclick="setTab('proyectos', this)">📁 Proyectos</button>
-  <button type="button" class="tab" onclick="setTab('examen', this)">💯 Examen</button>
-  <button type="button" class="tab" onclick="setTab('concentrado', this)">📊 Concentrado Final</button>
+<div class="tabs no-print">
+  <button type="button" class="tab active" data-tab="part">✋ Participación</button>
+  <button type="button" class="tab" data-tab="act">📝 Actividades (T)</button>
+  <button type="button" class="tab" data-tab="proj">📁 Proyectos</button>
+  <button type="button" class="tab" data-tab="exam">💯 Examen</button>
+  <button type="button" class="tab" data-tab="final">📊 Concentrado</button>
 </div>
 
-<div class="container">
-  <div class="print-header">
-    <h2 style="margin:0;" id="printSchoolTitle">Escuela</h2>
-    <p style="margin:4px 0;">
-      <strong>Grupo:</strong> <span id="printGroup"></span> | 
-      <strong>Periodo:</strong> <span id="printPeriod"></span> | 
-      <strong>Materia:</strong> <span id="printSubject"></span> | 
-      <strong>Ciclo:</strong> <span id="printCycle"></span>
-    </p>
-  </div>
+<div class="wrap">
+  <div class="print-only" id="printHeader"></div>
 
-  <div class="card no-print" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
-    <div style="display:flex; gap:8px; flex:1; min-width:260px;">
-      <input type="text" id="newStudentName" placeholder="Escribir nombre del alumno para dar de alta...">
-      <button type="button" class="btn-primary" onclick="addStudent()">+ Alta Alumno</button>
+  <div class="card no-print" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+    <div style="display:flex; gap:8px; flex:1; min-width:250px;">
+      <input type="text" id="inpNewStudent" placeholder="Nombre completo del alumno...">
+      <button type="button" id="btnAddStudent">+ Alta Alumno</button>
     </div>
-    <div style="font-size:0.9rem; color:#475569;">
-      Total activos: <strong id="studentCount">0</strong> alumnos
+    <span>Activos: <strong id="lblCount">0</strong></span>
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<div class="modal" id="modalImport">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Pegar lista desde Excel</h3>
+    <p style="font-size:13px; color:#475569;">Pega los nombres (uno por renglón):</p>
+    <textarea id="txtImport" rows="7" placeholder="PEREZ LOPEZ JUAN&#10;GARCIA RUIZ ANA"></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <button type="button" class="sec" id="btnCancelImport">Cancelar</button>
+      <button type="button" id="btnDoImport">Agregar a la lista</button>
     </div>
   </div>
-
-  <div id="mainContent"></div>
 </div>
 
-<div class="modal-backdrop" id="importModal">
-  <div class="modal">
-    <h3 style="margin-top:0; color:var(--primary);">📋 Importar Lista desde Excel</h3>
-    <p style="font-size:0.9rem; color:#475569; margin-bottom:6px;">Copia la columna de nombres en Excel y pégala aquí abajo (un alumno por renglón):</p>
-    <textarea id="importTextarea" placeholder="GARCÍA LÓPEZ JUAN&#10;MARTÍNEZ PÉREZ MARÍA&#10;RODRÍGUEZ SÁNCHEZ CARLOS"></textarea>
+<script>
+(function() {
+  const KEY = 'spen_eval_clean_v1';
+  const today = () => new Date().toISOString().split('T')[0];
 
+  function newPeriod() {
+    return {
+      part: [{ id: 'p1', t: 'Part. 1', d: today() }],
+      act: [{ id: 'a1', t: 'Act. 1', d: today() }],
+      proj: [{ id: 'pr1', t: 'Proy. 1', d: today() }],
+      rec: {}
+    };
+  }
+
+  function newGroup(name) {
+    return {
+      name: name,
+      cycle: '2026-2027',
+      subject: 'Asignatura',
+      min: 6.0,
+      w: { part: 10, act: 30, proj: 20, exam: 40 },
+      students: [{ id: 's1', name: 'ALUMNO EJEMPLO 1', active: true }],
+      periods: [newPeriod(), newPeriod(), newPeriod()]
+    };
+  }
+
+  let db;
+  try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
+  if (!db || !db.schools) {
+    db = {
+      sc: 'sc1', gr: 'gr1', pr: 0,
+      schools: { sc1: { name: 'Escuela 1', groups: { gr1: newGroup('1° A') } } }
+    };
+  }
+
+  let tab = 'part';
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} };
+  const getSc = () => db.schools[db.sc];
+  const getGr = () => getSc().groups[db.gr];
+  const getPr = () => getGr().periods[db.pr];
+  const getRec = (pr, sid) => {
+    if (!pr.rec[sid]) pr.rec[sid] = { part: {}, act: {}, proj: {}, exam: '', note: '' };
+    return pr.rec[sid];
+  };
+
+  function renderTop() {
+    const selSc = document.getElementById('selSchool');
+    selSc.innerHTML = Object.entries(db.schools).map(([k, v]) =>
+      `<option value="${k}" ${k === db.sc ? 'selected' : ''}>${v.name}</option>`
+    ).join('');
+    document.getElementById('inpSchool').value = getSc().name;
+
+    const selGr = document.getElementById('selGroup');
+    selGr.innerHTML = Object.entries(getSc().groups).map(([k, v]) =>
+      `<option value="${k}" ${k === db.gr ? 'selected' : ''}>${v.name}</option>`
+    ).join('');
+    document.getElementById('inpGroup').value = getGr().name;
+
+    const g = getGr();
+    document.getElementById('selPeriod').value = db.pr;
+    document.getElementById('inpCycle').value = g.cycle || '';
+    document.getElementById('inpSubject').value = g.subject || '';
+    document.getElementById('inpMin').value = g.min ?? 6.0;
+    document.getElementById('lblCount').textContent = g.students.filter(s => s.active).length;
+
+    document.getElementById('printHeader').innerHTML =
+      `<h2>${getSc().name}</h2><p>Grupo: <b>${g.name}</b> | Trimestre: <b>${Number(db.pr)+1}</b> | Materia: <b>${g.subject}</b> | Ciclo: <b>${g.cycle}</b></p>`;
+  }
+
+  function calcScores(g, pr, sid) {
+    const r = getRec(pr, sid);
+    const pScore = pr.part.length ? (pr.part.filter(x => r.part[x.id]).length / pr.part.length) * 10 : 0;
+    let aPts = 0;
+    pr.act.forEach(x => { if (r.act[x.id] === 'T') aPts += 1; else if (r.act[x.id] === 'R') aPts += 0.5; });
+    const aScore = pr.act.length ? (aPts / pr.act.length) * 10 : 0;
+    const prScore = pr.proj.length ? (pr.proj.filter(x => r.proj[x.id]).length / pr.proj.length) * 10 : 0;
+    const eScore = r.exam === '' || isNaN(r.exam) ? 0 : Number(r.exam);
+    const tw = (g.w.part + g.w.act + g.w.proj + g.w.exam) || 100;
+    const fin = (pScore * g.w.part + aScore * g.w.act + prScore * g.w.proj + eScore * g.w.exam) / tw;
+    return { p: pScore.toFixed(1), a: aScore.toFixed(1), pr: prScore.toFixed(1), e: eScore.toFixed(1), fin: fin.toFixed(1), num: fin };
+  }
+
+  function renderView() {
+    const v = document.getElementById('view');
+    const g = getGr();
+</html>
