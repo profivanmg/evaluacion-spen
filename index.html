@@ -9,15 +9,16 @@
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--t); padding-bottom: 40px; }
   header { background: var(--p); color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 50; }
-  .bar { background: var(--c); padding: 12px; border-bottom: 1px solid var(--b); display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .bar { background: var(--c); padding: 12px 16px; border-bottom: 1px solid var(--b); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .school-box { grid-column: 1 / -1; }
   .fld { display: flex; flex-direction: column; gap: 4px; }
   .fld label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
-  input, select, textarea { min-height: 44px; padding: 8px; border: 1px solid var(--b); border-radius: 8px; font-size: 15px; width: 100%; background: #fff; color: var(--t); }
-  button { min-height: 44px; padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--p); color: #fff; }
+  input, select, textarea { min-height: 46px; padding: 8px 10px; border: 1px solid var(--b); border-radius: 8px; font-size: 15px; width: 100%; background: #fff; color: var(--t); }
+  button { min-height: 46px; padding: 8px 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--p); color: #fff; }
   button.sec { background: #e2e8f0; color: #1e293b; }
   button.ok { background: var(--ok); }
   button.err { background: var(--err); }
-  button.sm { min-height: 38px; padding: 4px 10px; }
+  button.sm { min-height: 40px; padding: 4px 12px; }
   .tabs { display: flex; overflow-x: auto; background: #e2e8f0; padding: 8px 12px 0; gap: 6px; border-bottom: 2px solid var(--p); }
   .tab { background: #cbd5e1; color: #334155; border-radius: 10px 10px 0 0; white-space: nowrap; }
   .tab.active { background: var(--p); color: #fff; }
@@ -58,18 +59,18 @@
 </header>
 
 <div class="bar no-print">
-  <div class="fld">
-    <label>Escuela (Elegir o Editar)</label>
-    <div style="display:flex; gap:4px;">
-      <select id="selSchool" onchange="cambiarEscuela(this.value)" style="width:45%;"></select>
-      <input type="text" id="inpSchool" placeholder="Nombre escuela" onchange="renombrarEscuela(this.value)">
-      <button type="button" class="sm" onclick="agregarEscuela()">+</button>
+  <div class="fld school-box">
+    <label>Escuela (Seleccionar de la lista o editar su nombre)</label>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <select id="selSchool" onchange="cambiarEscuela(this.value)" style="flex:1; min-width:260px; font-weight:700;"></select>
+      <input type="text" id="inpSchool" placeholder="Escribir nombre de escuela..." onchange="renombrarEscuela(this.value)" style="flex:1; min-width:260px;">
+      <button type="button" onclick="agregarEscuela()">+ Nueva Escuela</button>
     </div>
   </div>
   <div class="fld">
     <label>Grupo (Elegir o Editar)</label>
-    <div style="display:flex; gap:4px;">
-      <select id="selGroup" onchange="cambiarGrupo(this.value)" style="width:45%;"></select>
+    <div style="display:flex; gap:6px;">
+      <select id="selGroup" onchange="cambiarGrupo(this.value)" style="width:50%; font-weight:700;"></select>
       <input type="text" id="inpGroup" placeholder="Ej. 1° A" onchange="renombrarGrupo(this.value)">
       <button type="button" class="sm" onclick="agregarGrupo()">+</button>
     </div>
@@ -121,7 +122,7 @@
   </div>
 </div>
 <script>
-const KEY = 'spen_eval_v4';
+const KEY = 'spen_eval_num_v6';
 const today = () => new Date().toISOString().split('T')[0];
 
 function newPeriod() {
@@ -136,7 +137,6 @@ function newPeriod() {
 function newGroup(name) {
   return {
     name: name, cycle: '2026-2027', subject: 'Asignatura', min: 6.0,
-    w: { part: 10, act: 30, proj: 20, exam: 40 },
     students: [{ id: 's1', name: 'ALUMNO EJEMPLO 1', active: true }],
     periods: [newPeriod(), newPeriod(), newPeriod()]
   };
@@ -240,9 +240,8 @@ function cycleAct(sid, aid) {
 }
 function setExam(sid, v) { getRec(getPr(), sid).exam = v === '' ? '' : Math.min(10, Math.max(0, parseFloat(v))); save(); }
 function setNote(sid, v) { getRec(getPr(), sid).note = v; save(); }
-function setW(k, v) { getGr().w[k] = parseFloat(v) || 0; save(); renderView(); }
 
-function calcScores(g, pr, sid) {
+function calcScores(pr, sid) {
   const r = getRec(pr, sid);
   const pScore = pr.part.length ? (pr.part.filter(x => r.part[x.id]).length / pr.part.length) * 10 : 0;
   let aPts = 0;
@@ -250,42 +249,48 @@ function calcScores(g, pr, sid) {
   const aScore = pr.act.length ? (aPts / pr.act.length) * 10 : 0;
   const prScore = pr.proj.length ? (pr.proj.filter(x => r.proj[x.id]).length / pr.proj.length) * 10 : 0;
   const eScore = r.exam === '' || isNaN(r.exam) ? 0 : Number(r.exam);
-  const tw = (g.w.part + g.w.act + g.w.proj + g.w.exam) || 100;
-  const fin = (pScore * g.w.part + aScore * g.w.act + prScore * g.w.proj + eScore * g.w.exam) / tw;
+  const fin = (pScore + aScore + prScore + eScore) / 4;
   return { p: pScore.toFixed(1), a: aScore.toFixed(1), pr: prScore.toFixed(1), e: eScore.toFixed(1), fin: fin.toFixed(1), num: fin };
 }
 
 function renderView() {
   const v = document.getElementById('view'), g = getGr(), pr = getPr(), sts = g.students.filter(s => s.active);
   if (currentTab === 'part' || currentTab === 'proj') {
-    const items = pr[currentTab], title = currentTab === 'part' ? '✋ Participación' : '📁 Proyectos';
-    let h = `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>${title}</strong><button type="button" class="sm no-print" onclick="addCol('${currentTab}')">+ Columna</button></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th>`;
+    const items = pr[currentTab], title = currentTab === 'part' ? '✋ Participación (0 a 10)' : '📁 Proyectos (0 a 10)';
+    let h = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>${title}</strong><button type="button" class="sm no-print" onclick="addCol('${currentTab}')">+ Columna</button></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th>`;
     items.forEach((it, i) => { h += `<th style="min-width:130px;"><input type="text" value="${it.t}" onchange="editMeta('${currentTab}',${i},'t',this.value)" style="min-height:34px;text-align:center;margin-bottom:4px;"><input type="date" value="${it.d}" onchange="editMeta('${currentTab}',${i},'d',this.value)" style="min-height:32px;font-size:12px;"><button type="button" class="err sm no-print" style="margin-top:4px;min-height:26px;" onclick="delCol('${currentTab}',${i})">✕</button></th>`; });
-    h += `<th>Total</th></tr></thead><tbody>`;
+    h += `<th>Calif. (0-10)</th></tr></thead><tbody>`;
     sts.forEach((s, idx) => {
       const r = getRec(pr, s.id); let ok = 0;
       h += `<tr><td class="name">${idx+1}. ${s.name}</td>`;
       items.forEach(it => { const c = !!r[currentTab][it.id]; if (c) ok++; h += `<td><input type="checkbox" class="chk" ${c ? 'checked' : ''} onchange="toggleChk('${currentTab}','${s.id}','${it.id}',this.checked)"></td>`; });
-      h += `<td><b>${ok}/${items.length}</b></td></tr>`;
+      const cal = items.length ? ((ok / items.length) * 10).toFixed(1) : '0.0';
+      h += `<td><b>${cal}</b> (${ok}/${items.length})</td></tr>`;
     });
     v.innerHTML = h + `</tbody></table></div></div>`;
   } else if (currentTab === 'act') {
     const items = pr.act;
-    let h = `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>📝 Actividades (T / R / X)</strong><button type="button" class="sm no-print" onclick="addCol('act')">+ Actividad</button></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th>`;
+    let h = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>📝 Actividades (T / R / X — Escala 0 a 10)</strong><button type="button" class="sm no-print" onclick="addCol('act')">+ Actividad</button></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th>`;
     items.forEach((it, i) => { h += `<th style="min-width:130px;"><input type="text" value="${it.t}" onchange="editMeta('act',${i},'t',this.value)" style="min-height:34px;text-align:center;margin-bottom:4px;"><input type="date" value="${it.d}" onchange="editMeta('act',${i},'d',this.value)" style="min-height:32px;font-size:12px;"><button type="button" class="err sm no-print" style="margin-top:4px;min-height:26px;" onclick="delCol('act',${i})">✕</button></th>`; });
-    h += `<th>Total T</th></tr></thead><tbody>`;
+    h += `<th>Calif. (0-10)</th></tr></thead><tbody>`;
     sts.forEach((s, idx) => {
-      const r = getRec(pr, s.id); let tc = 0;
+      const r = getRec(pr, s.id); let pts = 0;
       h += `<tr><td class="name">${idx+1}. ${s.name}</td>`;
-      items.forEach(it => { const val = r.act[it.id] || ''; if (val === 'T') tc++; h += `<td><button type="button" class="st-btn st-${val}" onclick="cycleAct('${s.id}','${it.id}')">${val || '—'}</button></td>`; });
-      h += `<td><b>${tc}/${items.length}</b></td></tr>`;
+      items.forEach(it => { const val = r.act[it.id] || ''; if (val === 'T') pts += 1; else if (val === 'R') pts += 0.5; h += `<td><button type="button" class="st-btn st-${val}" onclick="cycleAct('${s.id}','${it.id}')">${val || '—'}</button></td>`; });
+      const cal = items.length ? ((pts / items.length) * 10).toFixed(1) : '0.0';
+      h += `<td><b>${cal}</b></td></tr>`;
     });
     v.innerHTML = h + `</tbody></table></div></div>`;
   } else if (currentTab === 'exam') {
-       let h = `<div class="card"><strong>📊 Concentrado Trimestre ${Number(db.pr)+1}</strong><div class="no-print" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;"><div class="fld"><label>% Part</label><input type="number" value="${w.part}" onchange="setW('part',this.value)"></div><div class="fld"><label>% Act</label><input type="number" value="${w.act}" onchange="setW('act',this.value)"></div><div class="fld"><label>% Proy</label><input type="number" value="${w.proj}" onchange="setW('proj',this.value)"></div><div class="fld"><label>% Exam</label><input type="number" value="${w.exam}" onchange="setW('exam',this.value)"></div></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th><th>Part</th><th>Act</th><th>Proy</th><th>Exam</th><th>Trim.</th><th>Prom 3T</th><th style="min-width:180px;">Observaciones</th><th class="no-print">Baja</th></tr></thead><tbody>`;
+    let h = `<div class="card"><strong>💯 Examen Directo (Escala 0 a 10)</strong><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th><th>Calificación Examen</th></tr></thead><tbody>`;
+    sts.forEach((s, idx) => { const r = getRec(pr, s.id); h += `<tr><td class="name">${idx+1}. ${s.name}</td><td><input type="number" step="0.1" min="0" max="10" value="${r.exam}" placeholder="0.0" onchange="setExam('${s.id}',this.value)" style="max-width:150px;text-align:center;font-weight:700;"></td></tr>`; });
+    v.innerHTML = h + `</tbody></table></div></div>`;
+  } else if (currentTab === 'final') {
+    let sum = 0, apr = 0;
+    let h = `<div class="card"><strong>📊 Concentrado Trimestre ${Number(db.pr)+1} (Promedio Directo 0 a 10)</strong><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th><th>Part.</th><th>Act.</th><th>Proy.</th><th>Exam.</th><th>Prom. Trim.</th><th>Prom. 3T</th><th style="min-width:180px;">Observaciones</th><th class="no-print">Baja</th></tr></thead><tbody>`;
     sts.forEach((s, idx) => {
-      const sc = calcScores(g, pr, s.id), r = getRec(pr, s.id), rep = sc.num < g.min; sum += sc.num; if (!rep) apr++;
-      const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(g, p, s.id).num, 0) / 3).toFixed(1);
+      const sc = calcScores(pr, s.id), r = getRec(pr, s.id), rep = sc.num < g.min; sum += sc.num; if (!rep) apr++;
+      const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(p, s.id).num, 0) / 3).toFixed(1);
       h += `<tr><td class="name">${idx+1}. ${s.name}</td><td>${sc.p}</td><td>${sc.a}</td><td>${sc.pr}</td><td>${sc.e}</td><td class="${rep ? 'rep' : ''}">${sc.fin}</td><td><b>${avg3}</b></td><td><input type="text" value="${r.note || ''}" onchange="setNote('${s.id}',this.value)" placeholder="Nota..."></td><td class="no-print"><button type="button" class="err sm" onclick="bajaAlumno('${s.id}')">Baja</button></td></tr>`;
     });
     const avgG = sts.length ? (sum / sts.length).toFixed(2) : '0.0';
@@ -295,10 +300,10 @@ function renderView() {
 
 function exportarExcel() {
   const g = getGr(), pr = getPr(), sts = g.students.filter(s => s.active);
-  let csv = '\uFEFFEscuela,Grupo,Materia,Trimestre\n"' + getSc().name + '","' + g.name + '","' + g.subject + '",' + (Number(db.pr)+1) + '\n\nNo,Alumno,Part,Act,Proy,Exam,Final,Prom3T,Notas\n';
+  let csv = '\uFEFFEscuela,Grupo,Materia,Trimestre\n"' + getSc().name + '","' + g.name + '","' + g.subject + '",' + (Number(db.pr)+1) + '\n\nNo,Alumno,Participacion,Actividades,Proyectos,Examen,Promedio Trimestre,Promedio 3 Trimestres,Observaciones\n';
   sts.forEach((s, i) => {
-    const sc = calcScores(g, pr, s.id), r = getRec(pr, s.id);
-    const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(g, p, s.id).num, 0) / 3).toFixed(1);
+    const sc = calcScores(pr, s.id), r = getRec(pr, s.id);
+    const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(p, s.id).num, 0) / 3).toFixed(1);
     csv += `${i+1},"${s.name}",${sc.p},${sc.a},${sc.pr},${sc.e},${sc.fin},${avg3},"${(r.note||'').replace(/"/g,'""')}"\n`;
   });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `Lista_${g.name}_T${Number(db.pr)+1}.csv`; a.click();
@@ -309,4 +314,3 @@ render();
 </script>
 </body>
 </html>
-
