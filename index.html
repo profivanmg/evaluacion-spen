@@ -51,48 +51,48 @@
 <header class="no-print">
   <strong>🖊️ Evaluación Escolar S Pen</strong>
   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="sec sm" id="btnOpenImport">📋 Importar Excel</button>
-    <button type="button" class="ok sm" id="btnExportCSV">📊 Exportar Excel</button>
+    <button type="button" class="sec sm" onclick="abrirModal()">📋 Importar Excel</button>
+    <button type="button" class="ok sm" onclick="exportarExcel()">📊 Exportar Excel</button>
     <button type="button" class="sec sm" onclick="window.print()">🖨️ Guardar PDF</button>
   </div>
 </header>
 
 <div class="bar no-print">
   <div class="fld">
-    <label>Escuela</label>
+    <label>Escuela (Elegir o Editar)</label>
     <div style="display:flex; gap:4px;">
-      <select id="selSchool" style="width:45%;"></select>
-      <input type="text" id="inpSchool" placeholder="Nombre escuela">
-      <button type="button" class="sm" id="btnAddSchool">+</button>
+      <select id="selSchool" onchange="cambiarEscuela(this.value)" style="width:45%;"></select>
+      <input type="text" id="inpSchool" placeholder="Nombre escuela" onchange="renombrarEscuela(this.value)">
+      <button type="button" class="sm" onclick="agregarEscuela()">+</button>
     </div>
   </div>
   <div class="fld">
-    <label>Grupo</label>
+    <label>Grupo (Elegir o Editar)</label>
     <div style="display:flex; gap:4px;">
-      <select id="selGroup" style="width:45%;"></select>
-      <input type="text" id="inpGroup" placeholder="Ej. 1° A">
-      <button type="button" class="sm" id="btnAddGroup">+</button>
+      <select id="selGroup" onchange="cambiarGrupo(this.value)" style="width:45%;"></select>
+      <input type="text" id="inpGroup" placeholder="Ej. 1° A" onchange="renombrarGrupo(this.value)">
+      <button type="button" class="sm" onclick="agregarGrupo()">+</button>
     </div>
   </div>
   <div class="fld">
     <label>Trimestre</label>
-    <select id="selPeriod">
+    <select id="selPeriod" onchange="cambiarPeriodo(this.value)">
       <option value="0">Trimestre 1</option>
       <option value="1">Trimestre 2</option>
       <option value="2">Trimestre 3</option>
     </select>
   </div>
-  <div class="fld"><label>Ciclo Escolar</label><input type="text" id="inpCycle"></div>
-  <div class="fld"><label>Materia</label><input type="text" id="inpSubject"></div>
-  <div class="fld"><label>Mínima Aprobatoria</label><input type="number" id="inpMin" step="0.1" value="6.0"></div>
+  <div class="fld"><label>Ciclo Escolar</label><input type="text" id="inpCycle" onchange="guardarMeta()"></div>
+  <div class="fld"><label>Materia</label><input type="text" id="inpSubject" onchange="guardarMeta()"></div>
+  <div class="fld"><label>Mínima Aprobatoria</label><input type="number" id="inpMin" step="0.1" value="6.0" onchange="guardarMeta()"></div>
 </div>
 
 <div class="tabs no-print">
-  <button type="button" class="tab active" data-tab="part">✋ Participación</button>
-  <button type="button" class="tab" data-tab="act">📝 Actividades (T)</button>
-  <button type="button" class="tab" data-tab="proj">📁 Proyectos</button>
-  <button type="button" class="tab" data-tab="exam">💯 Examen</button>
-  <button type="button" class="tab" data-tab="final">📊 Concentrado</button>
+  <button type="button" class="tab active" id="tab-part" onclick="cambiarTab('part')">✋ Participación</button>
+  <button type="button" class="tab" id="tab-act" onclick="cambiarTab('act')">📝 Actividades (T)</button>
+  <button type="button" class="tab" id="tab-proj" onclick="cambiarTab('proj')">📁 Proyectos</button>
+  <button type="button" class="tab" id="tab-exam" onclick="cambiarTab('exam')">💯 Examen</button>
+  <button type="button" class="tab" id="tab-final" onclick="cambiarTab('final')">📊 Concentrado</button>
 </div>
 
 <div class="wrap">
@@ -101,7 +101,7 @@
   <div class="card no-print" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
     <div style="display:flex; gap:8px; flex:1; min-width:250px;">
       <input type="text" id="inpNewStudent" placeholder="Nombre completo del alumno...">
-      <button type="button" id="btnAddStudent">+ Alta Alumno</button>
+      <button type="button" onclick="altaAlumno()">+ Alta Alumno</button>
     </div>
     <span>Activos: <strong id="lblCount">0</strong></span>
   </div>
@@ -115,95 +115,198 @@
     <p style="font-size:13px; color:#475569;">Pega los nombres (uno por renglón):</p>
     <textarea id="txtImport" rows="7" placeholder="PEREZ LOPEZ JUAN&#10;GARCIA RUIZ ANA"></textarea>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-      <button type="button" class="sec" id="btnCancelImport">Cancelar</button>
-      <button type="button" id="btnDoImport">Agregar a la lista</button>
+      <button type="button" class="sec" onclick="cerrarModal()">Cancelar</button>
+      <button type="button" onclick="procesarImport()">Agregar a la lista</button>
     </div>
   </div>
 </div>
-
 <script>
-(function() {
-  const KEY = 'spen_eval_clean_v1';
-  const today = () => new Date().toISOString().split('T')[0];
+const KEY = 'spen_eval_v4';
+const today = () => new Date().toISOString().split('T')[0];
 
-  function newPeriod() {
-    return {
-      part: [{ id: 'p1', t: 'Part. 1', d: today() }],
-      act: [{ id: 'a1', t: 'Act. 1', d: today() }],
-      proj: [{ id: 'pr1', t: 'Proy. 1', d: today() }],
-      rec: {}
-    };
-  }
-
-  function newGroup(name) {
-    return {
-      name: name,
-      cycle: '2026-2027',
-      subject: 'Asignatura',
-      min: 6.0,
-      w: { part: 10, act: 30, proj: 20, exam: 40 },
-      students: [{ id: 's1', name: 'ALUMNO EJEMPLO 1', active: true }],
-      periods: [newPeriod(), newPeriod(), newPeriod()]
-    };
-  }
-
-  let db;
-  try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
-  if (!db || !db.schools) {
-    db = {
-      sc: 'sc1', gr: 'gr1', pr: 0,
-      schools: { sc1: { name: 'Escuela 1', groups: { gr1: newGroup('1° A') } } }
-    };
-  }
-
-  let tab = 'part';
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} };
-  const getSc = () => db.schools[db.sc];
-  const getGr = () => getSc().groups[db.gr];
-  const getPr = () => getGr().periods[db.pr];
-  const getRec = (pr, sid) => {
-    if (!pr.rec[sid]) pr.rec[sid] = { part: {}, act: {}, proj: {}, exam: '', note: '' };
-    return pr.rec[sid];
+function newPeriod() {
+  return {
+    part: [{ id: 'p1', t: 'Part. 1', d: today() }],
+    act: [{ id: 'a1', t: 'Act. 1', d: today() }],
+    proj: [{ id: 'pr1', t: 'Proy. 1', d: today() }],
+    rec: {}
   };
+}
 
-  function renderTop() {
-    const selSc = document.getElementById('selSchool');
-    selSc.innerHTML = Object.entries(db.schools).map(([k, v]) =>
-      `<option value="${k}" ${k === db.sc ? 'selected' : ''}>${v.name}</option>`
-    ).join('');
-    document.getElementById('inpSchool').value = getSc().name;
+function newGroup(name) {
+  return {
+    name: name, cycle: '2026-2027', subject: 'Asignatura', min: 6.0,
+    w: { part: 10, act: 30, proj: 20, exam: 40 },
+    students: [{ id: 's1', name: 'ALUMNO EJEMPLO 1', active: true }],
+    periods: [newPeriod(), newPeriod(), newPeriod()]
+  };
+}
 
-    const selGr = document.getElementById('selGroup');
-    selGr.innerHTML = Object.entries(getSc().groups).map(([k, v]) =>
-      `<option value="${k}" ${k === db.gr ? 'selected' : ''}>${v.name}</option>`
-    ).join('');
-    document.getElementById('inpGroup').value = getGr().name;
+let db = null;
+try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!db || !db.schools) {
+  db = { sc: 'sc1', gr: 'gr1', pr: 0, schools: { sc1: { name: 'Escuela 1', groups: { gr1: newGroup('1° A') } } } };
+}
 
-    const g = getGr();
-    document.getElementById('selPeriod').value = db.pr;
-    document.getElementById('inpCycle').value = g.cycle || '';
-    document.getElementById('inpSubject').value = g.subject || '';
-    document.getElementById('inpMin').value = g.min ?? 6.0;
-    document.getElementById('lblCount').textContent = g.students.filter(s => s.active).length;
+let currentTab = 'part';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} };
+const getSc = () => db.schools[db.sc];
+const getGr = () => getSc().groups[db.gr];
+const getPr = () => getGr().periods[db.pr];
+const getRec = (pr, sid) => {
+  if (!pr.rec[sid]) pr.rec[sid] = { part: {}, act: {}, proj: {}, exam: '', note: '' };
+  return pr.rec[sid];
+};
 
-    document.getElementById('printHeader').innerHTML =
-      `<h2>${getSc().name}</h2><p>Grupo: <b>${g.name}</b> | Trimestre: <b>${Number(db.pr)+1}</b> | Materia: <b>${g.subject}</b> | Ciclo: <b>${g.cycle}</b></p>`;
+function renderTop() {
+  const selSc = document.getElementById('selSchool');
+  selSc.innerHTML = Object.entries(db.schools).map(([k, v]) => `<option value="${k}" ${k === db.sc ? 'selected' : ''}>${v.name}</option>`).join('');
+  document.getElementById('inpSchool').value = getSc().name;
+
+  const selGr = document.getElementById('selGroup');
+  selGr.innerHTML = Object.entries(getSc().groups).map(([k, v]) => `<option value="${k}" ${k === db.gr ? 'selected' : ''}>${v.name}</option>`).join('');
+  document.getElementById('inpGroup').value = getGr().name;
+
+  const g = getGr();
+  document.getElementById('selPeriod').value = db.pr;
+  document.getElementById('inpCycle').value = g.cycle || '';
+  document.getElementById('inpSubject').value = g.subject || '';
+  document.getElementById('inpMin').value = g.min ?? 6.0;
+  document.getElementById('lblCount').textContent = g.students.filter(s => s.active).length;
+  document.getElementById('printHeader').innerHTML = `<h2>${getSc().name}</h2><p>Grupo: <b>${g.name}</b> | Trimestre: <b>${Number(db.pr)+1}</b> | Materia: <b>${g.subject}</b> | Ciclo: <b>${g.cycle}</b></p>`;
+}
+
+function cambiarEscuela(val) { db.sc = val; db.gr = Object.keys(getSc().groups)[0]; db.pr = 0; save(); render(); }
+function renombrarEscuela(val) { if (val.trim()) { getSc().name = val.trim(); save(); renderTop(); } }
+function agregarEscuela() {
+  const id = 'sc_' + Date.now(), gid = 'gr_' + Date.now();
+  db.schools[id] = { name: 'Nueva Escuela', groups: { [gid]: newGroup('1° A') } };
+  db.sc = id; db.gr = gid; db.pr = 0; save(); render();
+}
+
+function cambiarGrupo(val) { db.gr = val; db.pr = 0; save(); render(); }
+function renombrarGrupo(val) { if (val.trim()) { getGr().name = val.trim(); save(); renderTop(); } }
+function agregarGrupo() {
+  const gid = 'gr_' + Date.now();
+  getSc().groups[gid] = newGroup('Nuevo Grupo');
+  db.gr = gid; db.pr = 0; save(); render();
+}
+
+function cambiarPeriodo(val) { db.pr = Number(val); save(); render(); }
+function guardarMeta() {
+  const g = getGr();
+  g.cycle = document.getElementById('inpCycle').value;
+  g.subject = document.getElementById('inpSubject').value;
+  g.min = parseFloat(document.getElementById('inpMin').value) || 6.0;
+  save(); renderView();
+}
+
+function cambiarTab(t) {
+  currentTab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  renderView();
+}
+
+function altaAlumno() {
+  const inp = document.getElementById('inpNewStudent');
+  if (!inp.value.trim()) return;
+  getGr().students.push({ id: 's_' + Date.now(), name: inp.value.trim().toUpperCase(), active: true });
+  inp.value = ''; save(); render();
+}
+
+function bajaAlumno(sid) {
+  const st = getGr().students.find(s => s.id === sid);
+  if (st) { st.active = false; save(); render(); }
+}
+
+function abrirModal() { document.getElementById('modalImport').classList.add('open'); }
+function cerrarModal() { document.getElementById('modalImport').classList.remove('open'); }
+function procesarImport() {
+  const lines = document.getElementById('txtImport').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  lines.forEach((name, i) => getGr().students.push({ id: 's_' + Date.now() + '_' + i, name: name.toUpperCase(), active: true }));
+  document.getElementById('txtImport').value = '';
+  cerrarModal(); save(); render();
+}
+
+function addCol(k) { getPr()[k].push({ id: k + '_' + Date.now(), t: 'Item ' + (getPr()[k].length + 1), d: today() }); save(); renderView(); }
+function delCol(k, i) { getPr()[k].splice(i, 1); save(); renderView(); }
+function editMeta(k, i, f, v) { getPr()[k][i][f] = v; save(); }
+function toggleChk(k, sid, iid, v) { getRec(getPr(), sid)[k][iid] = v; save(); renderView(); }
+function cycleAct(sid, aid) {
+  const r = getRec(getPr(), sid), c = r.act[aid] || '';
+  r.act[aid] = c === '' ? 'T' : c === 'T' ? 'R' : c === 'R' ? 'X' : '';
+  save(); renderView();
+}
+function setExam(sid, v) { getRec(getPr(), sid).exam = v === '' ? '' : Math.min(10, Math.max(0, parseFloat(v))); save(); }
+function setNote(sid, v) { getRec(getPr(), sid).note = v; save(); }
+function setW(k, v) { getGr().w[k] = parseFloat(v) || 0; save(); renderView(); }
+
+function calcScores(g, pr, sid) {
+  const r = getRec(pr, sid);
+  const pScore = pr.part.length ? (pr.part.filter(x => r.part[x.id]).length / pr.part.length) * 10 : 0;
+  let aPts = 0;
+  pr.act.forEach(x => { if (r.act[x.id] === 'T') aPts += 1; else if (r.act[x.id] === 'R') aPts += 0.5; });
+  const aScore = pr.act.length ? (aPts / pr.act.length) * 10 : 0;
+  const prScore = pr.proj.length ? (pr.proj.filter(x => r.proj[x.id]).length / pr.proj.length) * 10 : 0;
+  const eScore = r.exam === '' || isNaN(r.exam) ? 0 : Number(r.exam);
+  const tw = (g.w.part + g.w.act + g.w.proj + g.w.exam) || 100;
+  const fin = (pScore * g.w.part + aScore * g.w.act + prScore * g.w.proj + eScore * g.w.exam) / tw;
+  return { p: pScore.toFixed(1), a: aScore.toFixed(1), pr: prScore.toFixed(1), e: eScore.toFixed(1), fin: fin.toFixed(1), num: fin };
+}
+
+function renderView() {
+  const v = document.getElementById('view'), g = getGr(), pr = getPr(), sts = g.students.filter(s => s.active);
+  if (currentTab === 'part' || currentTab === 'proj') {
+    const items = pr[currentTab], title = currentTab === 'part' ? '✋ Participación' : '📁 Proyectos';
+    let h = `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>${title}</strong><button type="button" class="sm no-print" onclick="addCol('${currentTab}')">+ Columna</button></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th>`;
+    items.forEach((it, i) => { h += `<th style="min-width:130px;"><input type="text" value="${it.t}" onchange="editMeta('${currentTab}',${i},'t',this.value)" style="min-height:34px;text-align:center;margin-bottom:4px;"><input type="date" value="${it.d}" onchange="editMeta('${currentTab}',${i},'d',this.value)" style="min-height:32px;font-size:12px;"><button type="button" class="err sm no-print" style="margin-top:4px;min-height:26px;" onclick="delCol('${currentTab}',${i})">✕</button></th>`; });
+    h += `<th>Total</th></tr></thead><tbody>`;
+    sts.forEach((s, idx) => {
+      const r = getRec(pr, s.id); let ok = 0;
+      h += `<tr><td class="name">${idx+1}. ${s.name}</td>`;
+      items.forEach(it => { const c = !!r[currentTab][it.id]; if (c) ok++; h += `<td><input type="checkbox" class="chk" ${c ? 'checked' : ''} onchange="toggleChk('${currentTab}','${s.id}','${it.id}',this.checked)"></td>`; });
+      h += `<td><b>${ok}/${items.length}</b></td></tr>`;
+    });
+    v.innerHTML = h + `</tbody></table></div></div>`;
+  } else if (currentTab === 'act') {
+    const items = pr.act;
+    let h = `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>📝 Actividades (T / R / X)</strong><button type="button" class="sm no-print" onclick="addCol('act')">+ Actividad</button></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th>`;
+    items.forEach((it, i) => { h += `<th style="min-width:130px;"><input type="text" value="${it.t}" onchange="editMeta('act',${i},'t',this.value)" style="min-height:34px;text-align:center;margin-bottom:4px;"><input type="date" value="${it.d}" onchange="editMeta('act',${i},'d',this.value)" style="min-height:32px;font-size:12px;"><button type="button" class="err sm no-print" style="margin-top:4px;min-height:26px;" onclick="delCol('act',${i})">✕</button></th>`; });
+    h += `<th>Total T</th></tr></thead><tbody>`;
+    sts.forEach((s, idx) => {
+      const r = getRec(pr, s.id); let tc = 0;
+      h += `<tr><td class="name">${idx+1}. ${s.name}</td>`;
+      items.forEach(it => { const val = r.act[it.id] || ''; if (val === 'T') tc++; h += `<td><button type="button" class="st-btn st-${val}" onclick="cycleAct('${s.id}','${it.id}')">${val || '—'}</button></td>`; });
+      h += `<td><b>${tc}/${items.length}</b></td></tr>`;
+    });
+    v.innerHTML = h + `</tbody></table></div></div>`;
+  } else if (currentTab === 'exam') {
+       let h = `<div class="card"><strong>📊 Concentrado Trimestre ${Number(db.pr)+1}</strong><div class="no-print" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;"><div class="fld"><label>% Part</label><input type="number" value="${w.part}" onchange="setW('part',this.value)"></div><div class="fld"><label>% Act</label><input type="number" value="${w.act}" onchange="setW('act',this.value)"></div><div class="fld"><label>% Proy</label><input type="number" value="${w.proj}" onchange="setW('proj',this.value)"></div><div class="fld"><label>% Exam</label><input type="number" value="${w.exam}" onchange="setW('exam',this.value)"></div></div><div class="tbl-box"><table><thead><tr><th class="name"># Alumno</th><th>Part</th><th>Act</th><th>Proy</th><th>Exam</th><th>Trim.</th><th>Prom 3T</th><th style="min-width:180px;">Observaciones</th><th class="no-print">Baja</th></tr></thead><tbody>`;
+    sts.forEach((s, idx) => {
+      const sc = calcScores(g, pr, s.id), r = getRec(pr, s.id), rep = sc.num < g.min; sum += sc.num; if (!rep) apr++;
+      const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(g, p, s.id).num, 0) / 3).toFixed(1);
+      h += `<tr><td class="name">${idx+1}. ${s.name}</td><td>${sc.p}</td><td>${sc.a}</td><td>${sc.pr}</td><td>${sc.e}</td><td class="${rep ? 'rep' : ''}">${sc.fin}</td><td><b>${avg3}</b></td><td><input type="text" value="${r.note || ''}" onchange="setNote('${s.id}',this.value)" placeholder="Nota..."></td><td class="no-print"><button type="button" class="err sm" onclick="bajaAlumno('${s.id}')">Baja</button></td></tr>`;
+    });
+    const avgG = sts.length ? (sum / sts.length).toFixed(2) : '0.0';
+    v.innerHTML = h + `</tbody></table></div><div style="margin-top:10px;font-weight:700;">Promedio Grupo: ${avgG} | Aprobados: ${apr} | Reprobados: ${sts.length - apr}</div></div>`;
   }
+}
 
-  function calcScores(g, pr, sid) {
-    const r = getRec(pr, sid);
-    const pScore = pr.part.length ? (pr.part.filter(x => r.part[x.id]).length / pr.part.length) * 10 : 0;
-    let aPts = 0;
-    pr.act.forEach(x => { if (r.act[x.id] === 'T') aPts += 1; else if (r.act[x.id] === 'R') aPts += 0.5; });
-    const aScore = pr.act.length ? (aPts / pr.act.length) * 10 : 0;
-    const prScore = pr.proj.length ? (pr.proj.filter(x => r.proj[x.id]).length / pr.proj.length) * 10 : 0;
-    const eScore = r.exam === '' || isNaN(r.exam) ? 0 : Number(r.exam);
-    const tw = (g.w.part + g.w.act + g.w.proj + g.w.exam) || 100;
-    const fin = (pScore * g.w.part + aScore * g.w.act + prScore * g.w.proj + eScore * g.w.exam) / tw;
-    return { p: pScore.toFixed(1), a: aScore.toFixed(1), pr: prScore.toFixed(1), e: eScore.toFixed(1), fin: fin.toFixed(1), num: fin };
-  }
+function exportarExcel() {
+  const g = getGr(), pr = getPr(), sts = g.students.filter(s => s.active);
+  let csv = '\uFEFFEscuela,Grupo,Materia,Trimestre\n"' + getSc().name + '","' + g.name + '","' + g.subject + '",' + (Number(db.pr)+1) + '\n\nNo,Alumno,Part,Act,Proy,Exam,Final,Prom3T,Notas\n';
+  sts.forEach((s, i) => {
+    const sc = calcScores(g, pr, s.id), r = getRec(pr, s.id);
+    const avg3 = (g.periods.reduce((acc, p) => acc + calcScores(g, p, s.id).num, 0) / 3).toFixed(1);
+    csv += `${i+1},"${s.name}",${sc.p},${sc.a},${sc.pr},${sc.e},${sc.fin},${avg3},"${(r.note||'').replace(/"/g,'""')}"\n`;
+  });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = `Lista_${g.name}_T${Number(db.pr)+1}.csv`; a.click();
+}
 
-  function renderView() {
-    const v = document.getElementById('view');
-    const g = getGr();
+function render() { renderTop(); renderView(); }
+render();
+</script>
+</body>
 </html>
+
