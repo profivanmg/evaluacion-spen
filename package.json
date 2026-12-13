@@ -1,0 +1,10 @@
+{
+  "name": "lista-evaluacion-spen",
+  "version": "1.0.0",
+  "description": "Lista de evaluacion escolar optimizada para S Pen",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
