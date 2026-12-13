@@ -22,8 +22,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
-       - name: Preparar proyecto web, Capacitor e Ícono
+      - name: Preparar proyecto web, Capacitor e Ícono
         run: |
           mkdir -p www assets
           cp index.html www/
@@ -34,11 +35,11 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android
 
-      - name: Compilar APK
+      - name: Compilar APK con reintentos
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
 
       - name: Subir APK listo para descargar
         uses: actions/upload-artifact@v4
