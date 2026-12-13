@@ -21,7 +21,7 @@
   .header-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
   .header-title { font-size: 1.15rem; font-weight: 700; }
 
-  .controls-bar { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .controls-bar { background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
   .control-group { display: flex; flex-direction: column; gap: 4px; }
   .control-group label { font-size: 0.75rem; font-weight: 700; color: #475569; text-transform: uppercase; }
 
@@ -103,17 +103,17 @@
 
 <div class="controls-bar no-print">
   <div class="control-group">
-    <label>Escuela (Seleccionar / Editar nombre)</label>
+    <label>Escuela (Elegir / Editar nombre)</label>
     <div style="display:flex; gap:4px;">
-      <select id="schoolSelect" onchange="changeSchool()" style="max-width:45%;"></select>
+      <select id="schoolSelect" onchange="changeSchool()" style="max-width:42%;"></select>
       <input type="text" id="schoolNameInput" placeholder="Nombre escuela" onchange="renameSchool()">
       <button type="button" class="btn-primary btn-sm" onclick="addSchool()" title="Nueva Escuela">+</button>
     </div>
   </div>
   <div class="control-group">
-    <label>Grupo (Seleccionar / Editar nombre)</label>
+    <label>Grupo (Elegir / Editar nombre)</label>
     <div style="display:flex; gap:4px;">
-      <select id="groupSelect" onchange="changeGroup()" style="max-width:45%;"></select>
+      <select id="groupSelect" onchange="changeGroup()" style="max-width:42%;"></select>
       <input type="text" id="groupNameInput" placeholder="Ej. 1° A" onchange="renameGroup()">
       <button type="button" class="btn-primary btn-sm" onclick="addGroup()" title="Nuevo Grupo">+</button>
     </div>
@@ -172,10 +172,9 @@
   <div id="mainContent"></div>
 </div>
 
-<!-- Modal Importar Excel -->
 <div class="modal-backdrop" id="importModal">
   <div class="modal">
     <h3 style="margin-top:0; color:var(--primary);">📋 Importar Lista desde Excel</h3>
     <p style="font-size:0.9rem; color:#475569; margin-bottom:6px;">Copia la columna de nombres en Excel y pégala aquí abajo (un alumno por renglón):</p>
-
+    <textarea id="importTextarea" placeholder="GARCÍA LÓPEZ JUAN&#10;MARTÍNEZ PÉREZ MARÍA&#10;RODRÍGUEZ SÁNCHEZ CARLOS"></textarea>
 
