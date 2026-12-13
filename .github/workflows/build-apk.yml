@@ -23,13 +23,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar proyecto web y Capacitor
+       - name: Preparar proyecto web, Capacitor e Ícono
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/
+          cp icon.* assets/
           npm install
+          npm install @capacitor/assets --save-dev
           npx cap init "Evaluacion SPen" "com.docente.evaluacion" --web-dir www
           npx cap add android
+          npx capacitor-assets generate --android
 
       - name: Compilar APK
         run: |
